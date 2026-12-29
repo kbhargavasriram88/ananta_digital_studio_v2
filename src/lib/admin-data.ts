@@ -71,6 +71,12 @@ export async function loadAdminSnapshot() {
           upiPayeeName: s.upiPayeeName,
           upiQrImageUrl: s.upiQrImageUrl,
           upiQrEnabled: s.upiQrEnabled,
+          googleMapsEmbedUrl: s.googleMapsEmbedUrl,
+          googleMapsLinkUrl: s.googleMapsLinkUrl,
+          googleMapsEnabled: s.googleMapsEnabled,
+          packageRulesEn: s.packageRulesEn,
+          packageRulesTe: s.packageRulesTe,
+          packageRulesEnabled: s.packageRulesEnabled,
         }
       : DEFAULT_SETTINGS,
     services: serviceRows,

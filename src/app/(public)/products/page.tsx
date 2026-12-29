@@ -74,10 +74,10 @@ export default async function ProductsPage() {
               </div>
               <div>
                 <div
-                  className="mb-3 flex items-center gap-2.5 text-[11px] font-bold uppercase tracking-[0.16em]"
+                  className="glass-pill mb-3 inline-flex w-fit items-center gap-2 rounded-full border px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-[0.14em]"
                   style={{ color: "var(--accent-strong)" }}
                 >
-                  <span className="inline-block h-[1px] w-7 bg-current" />
+                  <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: "var(--accent)" }} />
                   <span>{pickText(lang, "Flex & custom printing", "ఫ్లెక్స్ & కస్టమ్ ప్రింటింగ్")}</span>
                 </div>
                 <h2 className="font-display text-4xl font-medium sm:text-5xl">

@@ -138,3 +138,30 @@ export function safeHttpsLink(raw: string | null | undefined): string {
   const u = parseSafeHttpsUrl(trimmed);
   return u ? u.href : "";
 }
+
+export function normalizeGoogleMapsEmbedUrl(raw: string | null | undefined): string | null {
+  let trimmed = String(raw ?? "").trim();
+  if (!trimmed) return "";
+
+  if (/<iframe\b/i.test(trimmed)) {
+    const srcMatch = trimmed.match(/\ssrc=["']([^"']+)["']/i);
+    if (!srcMatch?.[1]) return null;
+    trimmed = srcMatch[1].trim();
+  }
+
+  const u = parseSafeHttpsUrl(trimmed);
+  if (!u) return null;
+
+  const host = u.hostname.toLowerCase();
+  const path = u.pathname;
+
+  if ((host === "www.google.com" || host === "google.com") && path.startsWith("/maps/embed")) {
+    return u.href;
+  }
+
+  if (host === "maps.google.com" && (path === "/maps" || path === "/maps/") && u.searchParams.get("output") === "embed") {
+    return u.href;
+  }
+
+  return null;
+}

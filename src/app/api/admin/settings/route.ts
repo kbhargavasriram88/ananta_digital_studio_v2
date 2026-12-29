@@ -50,7 +50,11 @@ export async function PATCH(req: Request) {
       entityId: 1,
       outcome: "success",
       ipHash: guard.ipHash,
-      meta: { upiQrEnabled: parsed.data.upiQrEnabled },
+      meta: {
+        upiQrEnabled: parsed.data.upiQrEnabled,
+        googleMapsEnabled: parsed.data.googleMapsEnabled,
+        packageRulesEnabled: parsed.data.packageRulesEnabled,
+      },
     });
 
     return noStoreJson({ settings: item });

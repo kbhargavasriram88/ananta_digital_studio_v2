@@ -36,6 +36,12 @@ export const studioSettings = pgTable("studio_settings", {
   upiPayeeName: text("upi_payee_name").notNull().default("Anantha Digital Studio"),
   upiQrImageUrl: text("upi_qr_image_url").notNull().default(""),
   upiQrEnabled: boolean("upi_qr_enabled").notNull().default(false),
+  googleMapsEmbedUrl: text("google_maps_embed_url").notNull().default(""),
+  googleMapsLinkUrl: text("google_maps_link_url").notNull().default(""),
+  googleMapsEnabled: boolean("google_maps_enabled").notNull().default(true),
+  packageRulesEn: text("package_rules_en").notNull().default(""),
+  packageRulesTe: text("package_rules_te").notNull().default(""),
+  packageRulesEnabled: boolean("package_rules_enabled").notNull().default(true),
   updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
 });
 
@@ -79,6 +85,8 @@ export const packages = pgTable("packages", {
   priceInr: integer("price_inr").notNull(),
   featuresEn: text("features_en").notNull(),
   featuresTe: text("features_te").notNull(),
+  rulesEn: text("rules_en").notNull().default(""),
+  rulesTe: text("rules_te").notNull().default(""),
   serviceKey: text("service_key").notNull().default("Wedding"),
   featured: boolean("featured").notNull().default(false),
   published: boolean("published").notNull().default(true),

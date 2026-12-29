@@ -4,6 +4,8 @@ import { CheckCircle2, MessageCircle, Send } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import Script from "next/script";
 import { useEffect, useState } from "react";
+import { StudioDatePicker } from "@/components/ui/StudioDatePicker";
+import { StudioSelect } from "@/components/ui/StudioSelect";
 import type { PublicServiceDTO, PublicSettingsDTO } from "@/lib/default-catalog";
 import { pickText, type Lang } from "@/lib/i18n";
 import { SERVICE_KEY_ALLOWLIST } from "@/lib/validation";
@@ -133,7 +135,7 @@ export function EnquiryForm({
     .join("\n");
 
   const inputClass =
-    "min-h-[45px] w-full rounded-xl border px-3.5 py-2.5 text-sm outline-none transition focus:border-[var(--accent)]";
+    "studio-input min-h-[45px] w-full rounded-xl border px-3.5 py-2.5 text-sm outline-none";
   const inputStyle = {
     backgroundColor: "var(--bg)",
     borderColor: "var(--line-strong)",
@@ -284,33 +286,27 @@ export function EnquiryForm({
         <label htmlFor="enq-service" className="mb-1.5 block text-xs font-bold uppercase tracking-wider">
           {pickText(lang, "Service / product *", "సేవ / ఉత్పత్తి *")}
         </label>
-        <select
+        <StudioSelect
           id="enq-service"
-          required
           value={serviceKey}
-          onChange={(e) => setServiceKey(e.target.value)}
-          className={inputClass}
-          style={inputStyle}
-        >
-          {serviceOptions.map((opt) => (
-            <option key={opt.value} value={opt.value}>
-              {pickText(lang, opt.en, opt.te)}
-            </option>
-          ))}
-        </select>
+          onChange={setServiceKey}
+          options={serviceOptions.map((opt) => ({
+            value: opt.value,
+            label: pickText(lang, opt.en, opt.te),
+          }))}
+        />
       </div>
 
       <div>
         <label htmlFor="enq-date" className="mb-1.5 block text-xs font-bold uppercase tracking-wider">
           {pickText(lang, "Preferred date", "వేడుక తేదీ")}
         </label>
-        <input
+        <StudioDatePicker
           id="enq-date"
-          type="date"
           value={eventDate}
-          onChange={(e) => setEventDate(e.target.value)}
-          className={inputClass}
-          style={inputStyle}
+          onChange={setEventDate}
+          lang={lang}
+          placeholder={pickText(lang, "dd-mm-yyyy", "తేదీ ఎంచుకోండి")}
         />
       </div>
 

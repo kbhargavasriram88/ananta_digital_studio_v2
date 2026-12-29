@@ -1,11 +1,12 @@
-import { Clock, Instagram, Mail, MapPin, Phone } from "lucide-react";
+import { ArrowUpRight, Clock, Instagram, Mail, MapPin, Phone } from "lucide-react";
 import { Suspense } from "react";
 import { EnquiryForm } from "@/components/public/EnquiryForm";
 import { PageHero } from "@/components/public/PageHero";
 import { Reveal } from "@/components/public/Reveal";
 import { UpiQrCard } from "@/components/public/UpiQrCard";
+import { EnquiryFormSkeleton } from "@/components/ui/Skeletons";
 import { pickText } from "@/lib/i18n";
-import { safeHttpsLink } from "@/lib/media-security";
+import { normalizeGoogleMapsEmbedUrl, safeHttpsLink } from "@/lib/media-security";
 import { getUiPreferences } from "@/lib/preferences";
 import { getPublicCatalog } from "@/lib/public-data";
 
@@ -15,6 +16,10 @@ export default async function ContactPage() {
   const [{ lang }, catalog] = await Promise.all([getUiPreferences(), getPublicCatalog()]);
   const { settings, services } = catalog;
   const instaUrl = safeHttpsLink(settings.instagramUrl);
+  const mapEmbedUrl = settings.googleMapsEnabled
+    ? normalizeGoogleMapsEmbedUrl(settings.googleMapsEmbedUrl)
+    : null;
+  const mapLinkUrl = safeHttpsLink(settings.googleMapsLinkUrl);
 
   const faqs = [
     {
@@ -145,11 +150,73 @@ export default async function ContactPage() {
             </Reveal>
 
             <Reveal delayMs={80}>
-              <Suspense fallback={<div className="rounded-2xl border p-8 text-sm">Loading enquiry form...</div>}>
+              <Suspense fallback={<EnquiryFormSkeleton />}>
                 <EnquiryForm services={services} settings={settings} lang={lang} />
               </Suspense>
             </Reveal>
           </div>
+
+          {mapEmbedUrl && (
+            <Reveal className="mt-10">
+              <section className="studio-map-card glass-surface relative overflow-hidden rounded-3xl border">
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -right-20 -top-20 h-56 w-56 rounded-full opacity-25 blur-3xl"
+                  style={{ background: "radial-gradient(circle, var(--accent-gold) 0%, transparent 70%)" }}
+                />
+                <div
+                  className="relative flex flex-wrap items-center justify-between gap-4 border-b px-6 py-5 sm:px-8"
+                  style={{ borderColor: "var(--line)" }}
+                >
+                  <div className="flex items-start gap-3.5">
+                    <span
+                      className="studio-pin-glow grid h-11 w-11 shrink-0 place-items-center rounded-2xl border"
+                      style={{
+                        backgroundColor: "var(--accent-soft)",
+                        borderColor: "var(--accent)",
+                        color: "var(--accent-strong)",
+                      }}
+                    >
+                      <MapPin className="h-5 w-5" />
+                    </span>
+                    <div>
+                      <h2 className="font-display text-2xl font-medium sm:text-3xl">
+                        {pickText(lang, "Find our studio", "మా స్టూడియోను కనుగొనండి")}
+                      </h2>
+                      <p className="mt-1 text-xs sm:text-sm" style={{ color: "var(--muted)" }}>
+                        {pickText(
+                          lang,
+                          "Anantha Digital Studio, Opposite SKFC · Malikipuram",
+                          "అనంత డిజిటల్ స్టూడియో, SKFC ఎదురుగా · మలికిపురం"
+                        )}
+                      </p>
+                    </div>
+                  </div>
+                  {mapLinkUrl && (
+                    <a
+                      href={mapLinkUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="glass-pill inline-flex min-h-[42px] items-center gap-1.5 rounded-full border px-4 py-2 text-xs font-bold transition hover:-translate-y-0.5 hover:border-[var(--accent)]"
+                    >
+                      <span>{pickText(lang, "Open in Google Maps", "Google Maps లో తెరవండి")}</span>
+                      <ArrowUpRight className="h-3.5 w-3.5" />
+                    </a>
+                  )}
+                </div>
+                <div className="relative h-[340px] w-full overflow-hidden sm:h-[420px]" style={{ backgroundColor: "var(--surface-soft)" }}>
+                  <iframe
+                    src={mapEmbedUrl}
+                    title={pickText(lang, `${settings.studioName} on Google Maps`, `${settings.studioName} Google Maps`)}
+                    loading="lazy"
+                    referrerPolicy="no-referrer-when-downgrade"
+                    allowFullScreen
+                    className="studio-map-frame h-full w-full border-0"
+                  />
+                </div>
+              </section>
+            </Reveal>
+          )}
 
           {settings.upiQrEnabled && (settings.upiQrImageUrl || settings.upiId) && (
             <Reveal className="mt-10">

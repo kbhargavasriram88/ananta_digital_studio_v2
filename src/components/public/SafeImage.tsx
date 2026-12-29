@@ -35,28 +35,47 @@ export function SafeImage(props: {
   const normalized = normalizeImageUrl(props.src);
   const initial = normalized && normalized.length > 0 ? normalized : fallback;
   const [imgSrc, setImgSrc] = useState(initial);
+  const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
     const nextNorm = normalizeImageUrl(props.src);
-    setImgSrc(nextNorm && nextNorm.length > 0 ? nextNorm : fallback);
+    const next = nextNorm && nextNorm.length > 0 ? nextNorm : fallback;
+    setImgSrc((prev) => {
+      if (prev !== next) setLoaded(false);
+      return next;
+    });
   }, [props.src, fallback]);
 
   const unoptimized = !canOptimize(imgSrc);
+  const fadeCls = `${props.className ?? ""} transition-opacity duration-500 ${loaded ? "opacity-100" : "opacity-0"}`.trim();
 
   if (props.fill) {
     return (
-      <Image
-        src={imgSrc}
-        alt={props.alt}
-        fill
-        sizes={props.sizes ?? "(max-width: 768px) 100vw, 33vw"}
-        priority={props.priority}
-        unoptimized={unoptimized}
-        className={props.className}
-        onError={() => {
-          if (imgSrc !== fallback) setImgSrc(fallback);
-        }}
-      />
+      <>
+        {!loaded && (
+          <span
+            aria-hidden="true"
+            className="skeleton-shimmer pointer-events-none absolute inset-0"
+          />
+        )}
+        <Image
+          src={imgSrc}
+          alt={props.alt}
+          fill
+          sizes={props.sizes ?? "(max-width: 768px) 100vw, 33vw"}
+          priority={props.priority}
+          unoptimized={unoptimized}
+          className={fadeCls}
+          onLoad={() => setLoaded(true)}
+          onError={() => {
+            if (imgSrc !== fallback) {
+              setImgSrc(fallback);
+            } else {
+              setLoaded(true);
+            }
+          }}
+        />
+      </>
     );
   }
 
@@ -69,9 +88,14 @@ export function SafeImage(props: {
       sizes={props.sizes ?? "(max-width: 768px) 100vw, 50vw"}
       priority={props.priority}
       unoptimized={unoptimized}
-      className={props.className}
+      className={fadeCls}
+      onLoad={() => setLoaded(true)}
       onError={() => {
-        if (imgSrc !== fallback) setImgSrc(fallback);
+        if (imgSrc !== fallback) {
+          setImgSrc(fallback);
+        } else {
+          setLoaded(true);
+        }
       }}
     />
   );

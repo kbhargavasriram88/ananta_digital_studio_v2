@@ -1,13 +1,13 @@
 "use client";
 
-import { Download, QrCode, Save } from "lucide-react";
+import { Download, MapPin, QrCode, Save, ScrollText } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { CloudinaryUploader } from "@/components/admin/CloudinaryUploader";
 import { SafeImage } from "@/components/public/SafeImage";
 import type { PublicSettingsDTO } from "@/lib/default-catalog";
 import { pickText, type Lang } from "@/lib/i18n";
-import { normalizeImageUrl } from "@/lib/media-security";
+import { normalizeGoogleMapsEmbedUrl, normalizeImageUrl } from "@/lib/media-security";
 
 function toSettingsPayload(s: PublicSettingsDTO): PublicSettingsDTO {
   return {
@@ -26,6 +26,12 @@ function toSettingsPayload(s: PublicSettingsDTO): PublicSettingsDTO {
     upiPayeeName: s.upiPayeeName,
     upiQrImageUrl: s.upiQrImageUrl,
     upiQrEnabled: s.upiQrEnabled,
+    googleMapsEmbedUrl: s.googleMapsEmbedUrl,
+    googleMapsLinkUrl: s.googleMapsLinkUrl,
+    googleMapsEnabled: s.googleMapsEnabled,
+    packageRulesEn: s.packageRulesEn,
+    packageRulesTe: s.packageRulesTe,
+    packageRulesEnabled: s.packageRulesEnabled,
   };
 }
 
@@ -74,6 +80,7 @@ export function SettingsForm({
     "min-h-[42px] w-full rounded-xl border px-3 py-2 text-sm outline-none focus:border-[var(--accent)]";
   const inputStyle = { backgroundColor: "var(--bg)", borderColor: "var(--line-strong)" };
   const qrPreview = normalizeImageUrl(form.upiQrImageUrl);
+  const mapPreview = normalizeGoogleMapsEmbedUrl(form.googleMapsEmbedUrl);
 
   return (
     <div className="grid gap-6">
@@ -295,6 +302,132 @@ export function SettingsForm({
             </div>
           </section>
         </div>
+
+        <section className="glass-surface rounded-2xl border p-6">
+          <div className="mb-3 flex items-center gap-2 text-sm font-bold">
+            <MapPin className="h-4 w-4" style={{ color: "var(--accent-strong)" }} />
+            <h2>{pickText(lang, "Google Maps & Directions", "Google Maps & దిశలు")}</h2>
+          </div>
+          <p className="mb-4 text-xs leading-relaxed" style={{ color: "var(--muted)" }}>
+            {pickText(
+              lang,
+              "In Google Maps, click Share → Embed a map → Copy HTML and paste either the full <iframe> code or the https://www.google.com/maps/embed... URL.",
+              "Google Maps లో Share → Embed a map → Copy HTML క్లిక్ చేసి పూర్తి <iframe> కోడ్ లేదా https://www.google.com/maps/embed... లింక్ పేస్ట్ చేయండి."
+            )}
+          </p>
+          <div className="grid gap-3.5">
+            <div>
+              <label className="mb-1 block text-xs font-bold uppercase tracking-wider">
+                Google Maps Embed URL / iframe
+              </label>
+              <textarea
+                rows={3}
+                value={form.googleMapsEmbedUrl}
+                onChange={(e) => setForm((p) => ({ ...p, googleMapsEmbedUrl: e.target.value }))}
+                placeholder="https://www.google.com/maps/embed?pb=..."
+                className="w-full rounded-xl border px-3 py-2 text-sm outline-none focus:border-[var(--accent)]"
+                style={inputStyle}
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-bold uppercase tracking-wider">
+                Google Maps Directions Link (optional)
+              </label>
+              <input
+                type="url"
+                value={form.googleMapsLinkUrl}
+                onChange={(e) => setForm((p) => ({ ...p, googleMapsLinkUrl: e.target.value }))}
+                placeholder="https://maps.app.goo.gl/..."
+                className={inputCls}
+                style={inputStyle}
+              />
+            </div>
+            <label className="flex min-h-[40px] items-center gap-2 text-sm font-semibold">
+              <input
+                type="checkbox"
+                checked={form.googleMapsEnabled}
+                onChange={(e) => setForm((p) => ({ ...p, googleMapsEnabled: e.target.checked }))}
+                className="h-4 w-4"
+              />
+              <span>{pickText(lang, "Show embedded Google Map on Contact page", "సంప్రదింపు పేజీలో Google Map చూపండి")}</span>
+            </label>
+            {form.googleMapsEmbedUrl.trim() && mapPreview === null && (
+              <p className="text-xs font-medium" style={{ color: "var(--red)" }}>
+                {pickText(
+                  lang,
+                  "Please paste a valid HTTPS Google Maps embed URL or <iframe> snippet.",
+                  "దయచేసి సరైన HTTPS Google Maps embed URL లేదా <iframe> కోడ్ పేస్ట్ చేయండి."
+                )}
+              </p>
+            )}
+            {mapPreview && (
+              <div className="studio-map-card overflow-hidden rounded-xl border" style={{ borderColor: "var(--line-strong)" }}>
+                <iframe
+                  src={mapPreview}
+                  title="Google Maps preview"
+                  loading="lazy"
+                  referrerPolicy="no-referrer-when-downgrade"
+                  className="studio-map-frame h-48 w-full border-0"
+                />
+              </div>
+            )}
+          </div>
+        </section>
+
+        <section className="glass-surface rounded-2xl border p-6">
+          <div className="mb-3 flex items-center gap-2 text-sm font-bold">
+            <ScrollText className="h-4 w-4" style={{ color: "var(--accent-strong)" }} />
+            <h2>{pickText(lang, "Package Rules & Conditions", "ప్యాకేజీ నియమాలు & షరతులు")}</h2>
+          </div>
+          <p className="mb-4 text-xs leading-relaxed" style={{ color: "var(--muted)" }}>
+            {pickText(
+              lang,
+              "Shown to customers after selecting a package before booking (one rule per line). You can also override rules for individual packages in Admin → Packages.",
+              "కస్టమర్లు ప్యాకేజీని ఎంచుకున్న తర్వాత బుకింగ్‌కు ముందు చూపబడతాయి (ఒక్కో లైన్‌లో ఒక నియమం). Admin → Packages లో ప్రత్యేక ప్యాకేజీ నియమాలు కూడా జోడించవచ్చు."
+            )}
+          </p>
+          <div className="grid gap-3.5">
+            <div>
+              <label className="mb-1 block text-xs font-bold uppercase tracking-wider">
+                Default rules &amp; conditions (English, one per line)
+              </label>
+              <textarea
+                rows={5}
+                value={form.packageRulesEn}
+                onChange={(e) => setForm((p) => ({ ...p, packageRulesEn: e.target.value }))}
+                className="w-full rounded-xl border px-3 py-2 text-sm outline-none focus:border-[var(--accent)]"
+                style={inputStyle}
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-bold uppercase tracking-wider">
+                Default rules &amp; conditions (Telugu, one per line)
+              </label>
+              <textarea
+                rows={5}
+                value={form.packageRulesTe}
+                onChange={(e) => setForm((p) => ({ ...p, packageRulesTe: e.target.value }))}
+                className="w-full rounded-xl border px-3 py-2 text-sm outline-none focus:border-[var(--accent)]"
+                style={inputStyle}
+              />
+            </div>
+            <label className="flex min-h-[40px] items-center gap-2 text-sm font-semibold">
+              <input
+                type="checkbox"
+                checked={form.packageRulesEnabled}
+                onChange={(e) => setForm((p) => ({ ...p, packageRulesEnabled: e.target.checked }))}
+                className="h-4 w-4"
+              />
+              <span>
+                {pickText(
+                  lang,
+                  "Require customers to review & accept rules after selecting a package",
+                  "ప్యాకేజీ ఎంచుకున్న తర్వాత నియమాలు & షరతుల అంగీకారం తప్పనిసరి చేయండి"
+                )}
+              </span>
+            </label>
+          </div>
+        </section>
 
         <div className="flex flex-wrap items-center gap-4 lg:col-span-2">
           <button

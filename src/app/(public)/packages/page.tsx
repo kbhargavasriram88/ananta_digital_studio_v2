@@ -1,10 +1,9 @@
-import { ArrowUpRight, Sparkles } from "lucide-react";
-import Link from "next/link";
 import { CtaBanner } from "@/components/public/CtaBanner";
+import { PackagesExplorer } from "@/components/public/PackagesExplorer";
 import { PageHero } from "@/components/public/PageHero";
 import { Reveal } from "@/components/public/Reveal";
 import { UpiQrCard } from "@/components/public/UpiQrCard";
-import { formatInr, pickText } from "@/lib/i18n";
+import { pickText } from "@/lib/i18n";
 import { getUiPreferences } from "@/lib/preferences";
 import { getPublicCatalog } from "@/lib/public-data";
 
@@ -26,81 +25,7 @@ export default async function PackagesPage() {
 
       <section className="py-12 sm:py-16">
         <div className="mx-auto max-w-[1600px] px-4 sm:px-6 lg:px-10 xl:px-14">
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-            {packages.map((pkg, idx) => {
-              const linesEn = pkg.featuresEn.split("\n").filter(Boolean);
-              const linesTe = pkg.featuresTe.split("\n").filter(Boolean);
-              return (
-                <Reveal key={pkg.id} delayMs={(idx % 3) * 80}>
-                  <article
-                    className="atelier-card glass-surface flex h-full flex-col rounded-3xl border p-8"
-                    style={
-                      pkg.featured
-                        ? {
-                            borderColor: "var(--accent)",
-                            boxShadow: "inset 0 1px 0 var(--glass-highlight), var(--shadow-soft)",
-                          }
-                        : undefined
-                    }
-                  >
-                    <span
-                      className="inline-flex w-fit items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-bold uppercase tracking-[0.12em]"
-                      style={
-                        pkg.featured
-                          ? {
-                              backgroundColor: "var(--accent-soft)",
-                              borderColor: "var(--accent)",
-                              color: "var(--accent-strong)",
-                            }
-                          : {
-                              backgroundColor: "var(--surface-soft)",
-                              borderColor: "var(--line)",
-                              color: "var(--muted)",
-                            }
-                      }
-                    >
-                      {pkg.featured && <Sparkles className="h-3 w-3" />}
-                      <span>
-                        {pkg.featured
-                          ? pickText(lang, "Popular choice", "అందరి ఎంపిక")
-                          : pickText(lang, "Studio package", "స్టూడియో ప్యాకేజీ")}
-                      </span>
-                    </span>
-
-                    <h2 className="font-display mt-4 text-3xl font-medium">
-                      {pickText(lang, pkg.nameEn, pkg.nameTe)}
-                    </h2>
-                    <div
-                      className="font-display tabular-nums my-5 text-4xl font-medium"
-                      style={{ color: "var(--accent-strong)" }}
-                    >
-                      {formatInr(pkg.priceInr)}
-                    </div>
-                    <ul className="mb-7 flex-1 text-sm" style={{ color: "var(--muted)" }}>
-                      {linesEn.map((line, i) => (
-                        <li
-                          key={i}
-                          className="flex items-start gap-2.5 border-b py-2.5"
-                          style={{ borderColor: "var(--line)" }}
-                        >
-                          <span style={{ color: "var(--accent-strong)" }}>✓</span>
-                          <span>{pickText(lang, line, linesTe[i] ?? line)}</span>
-                        </li>
-                      ))}
-                    </ul>
-                    <Link
-                      href={`/contact?service=${encodeURIComponent(pkg.serviceKey)}&product=${encodeURIComponent(pkg.nameEn)}`}
-                      className="group inline-flex min-h-[46px] items-center justify-center gap-2 rounded-full px-5 py-3 text-xs font-bold transition hover:-translate-y-0.5"
-                      style={{ backgroundColor: "var(--accent)", color: "var(--on-accent)" }}
-                    >
-                      <span>{pickText(lang, "Enquire about package", "ప్యాకేజీ గురించి అడగండి")}</span>
-                      <ArrowUpRight className="h-4 w-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-                    </Link>
-                  </article>
-                </Reveal>
-              );
-            })}
-          </div>
+          <PackagesExplorer packages={packages} settings={settings} lang={lang} />
 
           {offers.length > 0 && (
             <Reveal className="mt-14">

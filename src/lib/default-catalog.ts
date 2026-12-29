@@ -14,6 +14,12 @@ export type PublicSettingsDTO = {
   upiPayeeName: string;
   upiQrImageUrl: string;
   upiQrEnabled: boolean;
+  googleMapsEmbedUrl: string;
+  googleMapsLinkUrl: string;
+  googleMapsEnabled: boolean;
+  packageRulesEn: string;
+  packageRulesTe: string;
+  packageRulesEnabled: boolean;
 };
 
 export type PublicServiceDTO = {
@@ -48,6 +54,8 @@ export type PublicPackageDTO = {
   priceInr: number;
   featuresEn: string;
   featuresTe: string;
+  rulesEn: string;
+  rulesTe: string;
   serviceKey: string;
   featured: boolean;
 };
@@ -99,6 +107,26 @@ export const DEFAULT_SETTINGS: PublicSettingsDTO = {
   upiPayeeName: "Anantha Digital Studio",
   upiQrImageUrl: "",
   upiQrEnabled: false,
+  googleMapsEmbedUrl:
+    "https://maps.google.com/maps?q=Anantha%20Digital%20Studio,%20Opposite%20SKFC,%20Malikipuram,%20Andhra%20Pradesh,%20India&t=&z=16&ie=UTF8&iwloc=B&output=embed",
+  googleMapsLinkUrl:
+    "https://www.google.com/maps/search/?api=1&query=Anantha+Digital+Studio+Opposite+SKFC+Malikipuram+Andhra+Pradesh+India",
+  googleMapsEnabled: true,
+  packageRulesEn: [
+    "30% booking advance is required to lock your event date and crew.",
+    "Travel and accommodation charges apply separately for outstation shoots outside Malikipuram.",
+    "Remaining balance is payable on the event day or prior to final album and film delivery.",
+    "Edited photographs and Karizma albums are delivered within 15–30 working days after photo selection.",
+    "Date rescheduling requests must be informed at least 7 days in advance and are subject to availability.",
+  ].join("\n"),
+  packageRulesTe: [
+    "మీ వేడుక తేదీని ఖరారు చేయడానికి 30% అడ్వాన్స్ చెల్లింపు అవసరం.",
+    "మలికిపురం బయట జరిగే అవుట్‌స్టేషన్ షూట్లకు ప్రయాణ మరియు వసతి ఖర్చులు అదనంగా వర్తిస్తాయి.",
+    "మిగిలిన మొత్తాన్ని వేడుక రోజున లేదా ఫైనల్ ఆల్బమ్ & వీడియో డెలివరీకి ముందు చెల్లించాలి.",
+    "ఫోటోల ఎంపిక పూర్తయిన తర్వాత 15–30 పని దినాల్లో ఎడిట్ చేసిన ఫోటోలు మరియు ఆల్బమ్ అందజేయబడతాయి.",
+    "తేదీ మార్పు కోరికలను కనీసం 7 రోజుల ముందుగా తెలియజేయాలి; అందుబాటును బట్టి మార్పు చేయబడుతుంది.",
+  ].join("\n"),
+  packageRulesEnabled: true,
 };
 
 export const DEFAULT_SERVICES: PublicServiceDTO[] = [
@@ -289,6 +317,8 @@ export const DEFAULT_PACKAGES: PublicPackageDTO[] = [
     priceInr: 2500,
     featuresEn: "One-hour studio session\nEdited digital photographs\nSelected laminated prints",
     featuresTe: "ఒక గంట స్టూడియో షూట్\nఎడిట్ చేసిన డిజిటల్ ఫోటోలు\nఎంపిక చేసిన లామినేషన్ ప్రింట్లు",
+    rulesEn: "",
+    rulesTe: "",
     serviceKey: "Portrait",
     featured: false,
   },
@@ -299,6 +329,8 @@ export const DEFAULT_PACKAGES: PublicPackageDTO[] = [
     priceInr: 12000,
     featuresEn: "Up to four hours coverage\nCandid & traditional photography\nHigh-resolution digital gallery",
     featuresTe: "నాలుగు గంటల వరకు కవరేజ్\nక్యాండిడ్ & సంప్రదాయ ఫోటోగ్రఫీ\nహై-రిజల్యూషన్ డిజిటల్ గ్యాలరీ",
+    rulesEn: "",
+    rulesTe: "",
     serviceKey: "Events",
     featured: true,
   },
@@ -309,6 +341,8 @@ export const DEFAULT_PACKAGES: PublicPackageDTO[] = [
     priceInr: 35000,
     featuresEn: "Full-day wedding photography\nCandid + traditional coverage\nCurated Karizma album & online gallery",
     featuresTe: "పూర్తి రోజు వివాహ ఫోటోగ్రఫీ\nక్యాండిడ్ + సంప్రదాయ కవరేజ్\nకరిష్మా ఆల్బమ్ & ఆన్‌లైన్ గ్యాలరీ",
+    rulesEn: "",
+    rulesTe: "",
     serviceKey: "Wedding",
     featured: false,
   },

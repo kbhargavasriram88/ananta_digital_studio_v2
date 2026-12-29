@@ -1,5 +1,11 @@
 import { z } from "zod";
-import { normalizeImageUrl, parseVideoUrl, SAMPLE_PHOTOS, safeHttpsLink } from "@/lib/media-security";
+import {
+  normalizeGoogleMapsEmbedUrl,
+  normalizeImageUrl,
+  parseVideoUrl,
+  SAMPLE_PHOTOS,
+  safeHttpsLink,
+} from "@/lib/media-security";
 
 export const SERVICE_KEY_ALLOWLIST = [
   "Wedding",
@@ -55,6 +61,40 @@ const safeOptionalVideoSchema = z
       return z.NEVER;
     }
     return parsed.openUrl;
+  });
+
+const safeOptionalGoogleMapsEmbedSchema = z
+  .string()
+  .max(1500)
+  .default("")
+  .transform((val, ctx) => {
+    const normalized = normalizeGoogleMapsEmbedUrl(val);
+    if (normalized === null) {
+      ctx.addIssue({
+        code: "custom",
+        message: "Google Maps embed must be a valid HTTPS Google Maps embed URL or iframe snippet",
+      });
+      return z.NEVER;
+    }
+    return normalized;
+  });
+
+const safeOptionalHttpsLinkSchema = z
+  .string()
+  .trim()
+  .max(500)
+  .default("")
+  .transform((val, ctx) => {
+    if (!val) return "";
+    const safe = safeHttpsLink(val);
+    if (!safe) {
+      ctx.addIssue({
+        code: "custom",
+        message: "URL must start with https://",
+      });
+      return z.NEVER;
+    }
+    return safe;
   });
 
 const optionalDateString = z
@@ -153,6 +193,8 @@ export const packageInputSchema = z
     priceInr: z.coerce.number().int().min(0).max(10_000_000),
     featuresEn: z.string().trim().min(2).max(1500),
     featuresTe: z.string().trim().min(1).max(1500),
+    rulesEn: z.string().trim().max(3000).default(""),
+    rulesTe: z.string().trim().max(3000).default(""),
     serviceKey: z.string().trim().min(2).max(80).default("Wedding"),
     featured: z.boolean().default(false),
     published: z.boolean().default(true),
@@ -242,6 +284,12 @@ export const settingsInputSchema = z
     upiPayeeName: z.string().trim().max(100).default("Anantha Digital Studio"),
     upiQrImageUrl: safeOptionalImageSchema,
     upiQrEnabled: z.boolean().default(false),
+    googleMapsEmbedUrl: safeOptionalGoogleMapsEmbedSchema,
+    googleMapsLinkUrl: safeOptionalHttpsLinkSchema,
+    googleMapsEnabled: z.boolean().default(true),
+    packageRulesEn: z.string().trim().max(3000).default(""),
+    packageRulesTe: z.string().trim().max(3000).default(""),
+    packageRulesEnabled: z.boolean().default(true),
   })
   .strict();
 

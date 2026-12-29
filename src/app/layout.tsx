@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Cormorant_Garamond, Manrope, Noto_Sans_Telugu } from "next/font/google";
+import { Suspense } from "react";
+import { TopLoadingBar } from "@/components/public/TopLoadingBar";
 import { getUiPreferences } from "@/lib/preferences";
 import "./globals.css";
 
@@ -56,6 +58,9 @@ export default async function RootLayout({
       className={`${cormorant.variable} ${manrope.variable} ${notoTelugu.variable}`}
     >
       <body data-lang={lang} className="min-h-screen antialiased">
+        <Suspense fallback={null}>
+          <TopLoadingBar />
+        </Suspense>
         {children}
       </body>
     </html>

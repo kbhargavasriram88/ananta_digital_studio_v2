@@ -7,7 +7,7 @@ const cspHeader = [
   "font-src 'self' https://fonts.gstatic.com",
   "img-src 'self' https://res.cloudinary.com https://lh3.googleusercontent.com https://i.ytimg.com data:",
   "media-src 'self' https:",
-  "frame-src https://www.youtube-nocookie.com https://player.vimeo.com https://drive.google.com https://challenges.cloudflare.com",
+  "frame-src https://www.youtube-nocookie.com https://player.vimeo.com https://drive.google.com https://www.google.com https://maps.google.com https://challenges.cloudflare.com",
   "connect-src 'self' https://api.cloudinary.com https://challenges.cloudflare.com",
   "object-src 'none'",
   "base-uri 'self'",

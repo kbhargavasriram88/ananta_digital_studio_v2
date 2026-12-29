@@ -2,9 +2,9 @@ import crypto from "node:crypto";
 import { describe, expect, it } from "vitest";
 import { DEFAULT_SETTINGS } from "@/lib/default-catalog";
 import { validateEnv } from "@/lib/env";
-import { normalizeImageUrl, parseVideoUrl } from "@/lib/media-security";
+import { normalizeGoogleMapsEmbedUrl, normalizeImageUrl, parseVideoUrl } from "@/lib/media-security";
 import { escapeHtml, stripCrlf, verifyCashfreeWebhookSignature } from "@/lib/security";
-import { bookingCreateSchema, publicEnquirySchema, settingsInputSchema } from "@/lib/validation";
+import { bookingCreateSchema, packageInputSchema, publicEnquirySchema, settingsInputSchema } from "@/lib/validation";
 
 const BASE_ENV = {
   NODE_ENV: "production",
@@ -92,6 +92,28 @@ describe("URL protocol & embed hardening", () => {
     const ig = parseVideoUrl("https://www.instagram.com/anantha_digitalstudio/");
     expect(ig?.kind).toBe("external");
   });
+
+  it("hardens Google Maps embed URLs and iframe snippets", () => {
+    expect(normalizeGoogleMapsEmbedUrl("")).toBe("");
+    expect(normalizeGoogleMapsEmbedUrl("javascript:alert(1)")).toBeNull();
+    expect(normalizeGoogleMapsEmbedUrl("https://evil.example/maps/embed?pb=123")).toBeNull();
+    expect(normalizeGoogleMapsEmbedUrl("http://www.google.com/maps/embed?pb=123")).toBeNull();
+    expect(normalizeGoogleMapsEmbedUrl("https://www.google.com/search?q=test")).toBeNull();
+
+    expect(
+      normalizeGoogleMapsEmbedUrl("https://www.google.com/maps/embed?pb=!1m18!1m12")
+    ).toBe("https://www.google.com/maps/embed?pb=!1m18!1m12");
+
+    expect(
+      normalizeGoogleMapsEmbedUrl(
+        '<iframe src="https://www.google.com/maps/embed?pb=!1m18" width="600" height="450"></iframe>'
+      )
+    ).toBe("https://www.google.com/maps/embed?pb=!1m18");
+
+    expect(
+      normalizeGoogleMapsEmbedUrl("https://maps.google.com/maps?q=Malikipuram&output=embed")
+    ).toBe("https://maps.google.com/maps?q=Malikipuram&output=embed");
+  });
 });
 
 describe("Input validation, mass assignment, and XSS/CRLF sanitization", () => {
@@ -124,14 +146,20 @@ describe("Input validation, mass assignment, and XSS/CRLF sanitization", () => {
     expect(stripCrlf("Line1\r\nBcc: attacker@evil.com")).toBe("Line1 Bcc: attacker@evil.com");
   });
 
-  it("validates 15-field studio settings with UPI QR and rejects extra DB columns", () => {
+  it("validates studio settings with UPI QR, Google Maps, and package rules while rejecting extra DB columns", () => {
     const valid = settingsInputSchema.safeParse({
       ...DEFAULT_SETTINGS,
       upiId: "ananthastudio@upi",
       upiQrImageUrl: "https://res.cloudinary.com/anantha/image/upload/v1/qr.png",
       upiQrEnabled: true,
+      googleMapsEmbedUrl: '<iframe src="https://www.google.com/maps/embed?pb=!1m18"></iframe>',
+      googleMapsEnabled: true,
+      packageRulesEnabled: true,
     });
     expect(valid.success).toBe(true);
+    if (valid.success) {
+      expect(valid.data.googleMapsEmbedUrl).toBe("https://www.google.com/maps/embed?pb=!1m18");
+    }
 
     const withDbCols = settingsInputSchema.safeParse({
       ...DEFAULT_SETTINGS,
@@ -139,6 +167,21 @@ describe("Input validation, mass assignment, and XSS/CRLF sanitization", () => {
       updatedAt: new Date().toISOString(),
     });
     expect(withDbCols.success).toBe(false);
+
+    const validPkg = packageInputSchema.safeParse({
+      nameEn: "Wedding Gold",
+      nameTe: "వెడ్డింగ్ గోల్డ్",
+      priceInr: 45000,
+      featuresEn: "Full day shoot",
+      featuresTe: "పూర్తి రోజు షూట్",
+      rulesEn: "30% advance required",
+      rulesTe: "30% అడ్వాన్స్ అవసరం",
+      serviceKey: "Wedding",
+      featured: true,
+      published: true,
+      sortOrder: 1,
+    });
+    expect(validPkg.success).toBe(true);
   });
 });
 

@@ -22,8 +22,8 @@ export function CtaBanner({ lang }: { lang: Lang }) {
           />
           <div className="relative flex flex-col items-start justify-between gap-7 lg:flex-row lg:items-center">
             <div className="max-w-xl">
-              <div className="mb-3 flex items-center gap-2.5 text-[11px] font-bold uppercase tracking-[0.18em] text-[#e2be79]">
-                <span className="inline-block h-[1px] w-7 bg-current" />
+              <div className="mb-3 inline-flex w-fit items-center gap-2 rounded-full border border-[#e2be79]/30 bg-white/10 px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-[#e2be79] backdrop-blur-md">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#e2be79]" />
                 <span>{pickText(lang, "Let’s create together", "కలిసి సృష్టిద్దాం")}</span>
               </div>
               <h2 className="font-display text-4xl font-medium tracking-tight sm:text-5xl">

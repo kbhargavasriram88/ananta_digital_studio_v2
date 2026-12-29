@@ -161,10 +161,11 @@ export function LoginForm({ lang, theme }: { lang: Lang; theme: Theme }) {
 
           <Link
             href="/"
-            className="mt-8 inline-flex items-center gap-1.5 border-b pb-1 text-xs font-bold"
-            style={{ color: "var(--accent-strong)", borderColor: "var(--accent)" }}
+            className="glass-pill mt-8 inline-flex min-h-[38px] w-fit items-center gap-2 rounded-full border px-4 py-1.5 text-xs font-bold transition hover:-translate-y-0.5 hover:border-[var(--accent)]"
+            style={{ color: "var(--accent-strong)" }}
           >
-            ← {pickText(lang, "Back to website", "వెబ్‌సైట్‌కు తిరిగి")}
+            <span>←</span>
+            <span>{pickText(lang, "Back to website", "వెబ్‌సైట్‌కు తిరిగి")}</span>
           </Link>
         </div>
       </div>

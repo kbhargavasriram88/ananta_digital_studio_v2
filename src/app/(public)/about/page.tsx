@@ -81,10 +81,10 @@ export default async function AboutPage() {
 
               <div>
                 <div
-                  className="mb-3 flex items-center gap-2.5 text-[11px] font-bold uppercase tracking-[0.16em]"
+                  className="glass-pill mb-3 inline-flex w-fit items-center gap-2 rounded-full border px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-[0.14em]"
                   style={{ color: "var(--accent-strong)" }}
                 >
-                  <span className="inline-block h-[1px] w-7 bg-current" />
+                  <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: "var(--accent)" }} />
                   <span>{pickText(lang, "Our legacy", "మా ప్రస్థానం")}</span>
                 </div>
                 <h2 className="font-display text-4xl font-medium sm:text-5xl">
@@ -126,10 +126,10 @@ export default async function AboutPage() {
           <Reveal>
             <div className="mb-10">
               <div
-                className="mb-2 flex items-center gap-2.5 text-[11px] font-bold uppercase tracking-[0.16em]"
+                className="glass-pill mb-3 inline-flex w-fit items-center gap-2 rounded-full border px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-[0.14em]"
                 style={{ color: "var(--accent-strong)" }}
               >
-                <span className="inline-block h-[1px] w-7 bg-current" />
+                <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: "var(--accent)" }} />
                 <span>{pickText(lang, "Our process", "మా విధానం")}</span>
               </div>
               <h2 className="font-display text-4xl font-medium sm:text-5xl">
@@ -171,36 +171,79 @@ export default async function AboutPage() {
               {pickText(lang, "Client words", "కస్టమర్ల అభిప్రాయాలు")}
             </h2>
           </Reveal>
-          <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-            {testimonials.map((t, idx) => (
-              <Reveal key={t.id} delayMs={idx * 70}>
-                <article className="glass-surface relative flex h-full flex-col overflow-hidden rounded-2xl border p-7">
-                  <span
-                    aria-hidden="true"
-                    className="font-display pointer-events-none absolute right-6 top-3 text-7xl leading-none opacity-15"
-                    style={{ color: "var(--accent)" }}
-                  >
-                    “
-                  </span>
-                  <div
-                    className="w-fit rounded-full border px-3 py-0.5 text-xs tracking-widest"
-                    style={{
-                      backgroundColor: "var(--surface-soft)",
-                      borderColor: "var(--line)",
-                      color: "var(--accent)",
-                    }}
-                  >
-                    {"★".repeat(Math.max(1, Math.min(5, t.rating)))}
-                  </div>
-                  <blockquote className="font-display relative mt-4 text-2xl font-medium leading-snug">
-                    {pickText(lang, t.quoteEn, t.quoteTe)}
-                  </blockquote>
-                  <div className="mt-auto pt-5 text-xs font-bold uppercase tracking-wider" style={{ color: "var(--muted)" }}>
-                    — {pickText(lang, t.clientNameEn, t.clientNameTe)}
-                  </div>
-                </article>
-              </Reveal>
-            ))}
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+            {testimonials.map((t, idx) => {
+              const clientName = pickText(lang, t.clientNameEn, t.clientNameTe);
+              const initial = clientName.trim().charAt(0).toUpperCase() || "A";
+              const stars = Math.max(1, Math.min(5, t.rating));
+              return (
+                <Reveal key={t.id} delayMs={idx * 70}>
+                  <article className="atelier-card glass-surface group relative flex h-full flex-col overflow-hidden rounded-3xl border p-7 sm:p-9">
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-x-0 top-0 h-[2px]"
+                      style={{
+                        background:
+                          "linear-gradient(90deg, transparent 0%, var(--accent-gold) 45%, var(--accent) 70%, transparent 100%)",
+                      }}
+                    />
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute -right-12 -top-12 h-40 w-40 rounded-full opacity-20 blur-3xl transition-opacity duration-300 group-hover:opacity-35"
+                      style={{ background: "radial-gradient(circle, var(--accent-gold) 0%, transparent 70%)" }}
+                    />
+                    <span
+                      aria-hidden="true"
+                      className="font-display pointer-events-none absolute right-7 top-4 text-8xl leading-none opacity-15 transition-transform duration-300 group-hover:scale-110"
+                      style={{ color: "var(--accent-gold)" }}
+                    >
+                      “
+                    </span>
+                    <div
+                      className="relative inline-flex w-fit items-center gap-1.5 rounded-full border px-3.5 py-1 text-xs"
+                      style={{
+                        backgroundColor: "var(--accent-soft)",
+                        borderColor: "color-mix(in srgb, var(--accent) 30%, transparent)",
+                      }}
+                    >
+                      <span className="tracking-widest" style={{ color: "#d99a26" }}>
+                        {"★".repeat(stars)}
+                      </span>
+                      <span className="tabular-nums font-bold" style={{ color: "var(--accent-strong)" }}>
+                        {stars}.0
+                      </span>
+                    </div>
+                    <blockquote className="font-display relative mt-5 text-2xl font-medium leading-[1.35] sm:text-[1.65rem]">
+                      {pickText(lang, t.quoteEn, t.quoteTe)}
+                    </blockquote>
+                    <div
+                      className="relative mt-auto flex items-center gap-3.5 border-t pt-5"
+                      style={{ borderColor: "var(--line)" }}
+                    >
+                      <span
+                        className="font-display grid h-11 w-11 shrink-0 place-items-center rounded-full border text-lg font-semibold"
+                        style={{
+                          backgroundColor: "var(--accent-soft)",
+                          borderColor: "var(--accent)",
+                          color: "var(--accent-strong)",
+                          boxShadow: "0 0 14px color-mix(in srgb, var(--accent-gold) 28%, transparent)",
+                        }}
+                      >
+                        {initial}
+                      </span>
+                      <div className="min-w-0">
+                        <strong className="block truncate text-sm font-bold tracking-wide">
+                          {clientName}
+                        </strong>
+                        <span className="block text-[11px] font-medium uppercase tracking-[0.12em]" style={{ color: "var(--muted)" }}>
+                          {pickText(lang, "Verified studio client", "నిర్ధారిత స్టూడియో కస్టమర్")}
+                        </span>
+                      </div>
+                    </div>
+                  </article>
+                </Reveal>
+              );
+            })}
           </div>
         </div>
       </section>

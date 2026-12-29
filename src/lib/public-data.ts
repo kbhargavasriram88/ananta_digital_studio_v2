@@ -104,6 +104,8 @@ export async function getPublicCatalog(): Promise<PublicCatalog> {
           priceInr: packages.priceInr,
           featuresEn: packages.featuresEn,
           featuresTe: packages.featuresTe,
+          rulesEn: packages.rulesEn,
+          rulesTe: packages.rulesTe,
           serviceKey: packages.serviceKey,
           featured: packages.featured,
         })
@@ -173,6 +175,12 @@ export async function getPublicCatalog(): Promise<PublicCatalog> {
             upiPayeeName: s.upiPayeeName,
             upiQrImageUrl: s.upiQrImageUrl,
             upiQrEnabled: s.upiQrEnabled,
+            googleMapsEmbedUrl: s.googleMapsEmbedUrl,
+            googleMapsLinkUrl: s.googleMapsLinkUrl,
+            googleMapsEnabled: s.googleMapsEnabled,
+            packageRulesEn: s.packageRulesEn,
+            packageRulesTe: s.packageRulesTe,
+            packageRulesEnabled: s.packageRulesEnabled,
           }
         : DEFAULT_SETTINGS,
       services: serviceRows.length ? serviceRows : DEFAULT_SERVICES,
