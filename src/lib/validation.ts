@@ -295,7 +295,13 @@ export const settingsInputSchema = z
 
 export const uploadSignatureSchema = z
   .object({
-    folder: z.enum(["anantha-studio/gallery", "anantha-studio/products", "anantha-studio/services", "anantha-studio/upi-qr"]),
+    folder: z.enum([
+      "anantha-studio/gallery",
+      "anantha-studio/products",
+      "anantha-studio/services",
+      "anantha-studio/upi-qr",
+      "anantha-studio/avatars",
+    ]),
     mimeType: z.enum(["image/jpeg", "image/png", "image/webp", "image/avif"]),
     fileSizeBytes: z.coerce.number().int().min(1).max(5 * 1024 * 1024),
   })

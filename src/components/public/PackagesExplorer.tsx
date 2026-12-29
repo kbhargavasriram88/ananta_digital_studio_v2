@@ -1,11 +1,12 @@
 "use client";
 
-import { ArrowUpRight, CheckCircle2, MessageCircle, ScrollText, Sparkles, X } from "lucide-react";
+import { ArrowUpRight, Check, CheckCircle2, ScrollText, Sparkles, X } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { Reveal } from "@/components/public/Reveal";
+import { WhatsAppIcon } from "@/components/public/WhatsAppIcon";
 import type { PublicPackageDTO, PublicSettingsDTO } from "@/lib/default-catalog";
 import { formatInr, pickText, type Lang } from "@/lib/i18n";
 
@@ -86,77 +87,144 @@ export function PackagesExplorer({
 
   return (
     <>
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+      <div className="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-3 lg:gap-7">
         {packages.map((pkg, idx) => {
           const linesEn = splitLines(pkg.featuresEn);
           const linesTe = splitLines(pkg.featuresTe);
+          const cardWaHref = `https://wa.me/${waDigits}?text=${encodeURIComponent(
+            `Hello ${settings.studioName}! I would like details about the "${pkg.nameEn}" package (${formatInr(pkg.priceInr)}).`
+          )}`;
           return (
-            <Reveal key={pkg.id} delayMs={(idx % 3) * 80}>
+            <Reveal key={pkg.id} delayMs={(idx % 3) * 80} className="h-full">
               <article
-                className="atelier-card glass-surface flex h-full flex-col rounded-3xl border p-8"
+                className={`atelier-card glass-surface group relative flex h-full flex-col overflow-hidden rounded-3xl border p-7 sm:p-8 ${
+                  pkg.featured ? "lg:-translate-y-2" : ""
+                }`}
                 style={
                   pkg.featured
                     ? {
                         borderColor: "var(--accent)",
-                        boxShadow: "inset 0 1px 0 var(--glass-highlight), var(--shadow-soft)",
+                        borderWidth: "1.5px",
+                        boxShadow:
+                          "inset 0 1px 0 var(--glass-highlight), 0 0 30px color-mix(in srgb, var(--accent-gold) 24%, transparent), var(--shadow-soft)",
                       }
                     : undefined
                 }
               >
-                <span
-                  className="inline-flex w-fit items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-bold uppercase tracking-[0.12em]"
-                  style={
-                    pkg.featured
-                      ? {
-                          backgroundColor: "var(--accent-soft)",
-                          borderColor: "var(--accent)",
-                          color: "var(--accent-strong)",
-                        }
-                      : {
-                          backgroundColor: "var(--surface-soft)",
-                          borderColor: "var(--line)",
-                          color: "var(--muted)",
-                        }
-                  }
-                >
-                  {pkg.featured && <Sparkles className="h-3 w-3" />}
-                  <span>
-                    {pkg.featured
-                      ? pickText(lang, "Popular choice", "అందరి ఎంపిక")
-                      : pickText(lang, "Studio package", "స్టూడియో ప్యాకేజీ")}
-                  </span>
-                </span>
+                {pkg.featured && (
+                  <>
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-x-0 top-0 h-[3px]"
+                      style={{
+                        background:
+                          "linear-gradient(90deg, transparent 0%, var(--accent-gold) 35%, var(--accent) 65%, transparent 100%)",
+                      }}
+                    />
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute -right-14 -top-14 h-44 w-44 rounded-full opacity-25 blur-3xl"
+                      style={{ background: "radial-gradient(circle, var(--accent-gold) 0%, transparent 70%)" }}
+                    />
+                  </>
+                )}
 
-                <h2 className="font-display mt-4 text-3xl font-medium">
+                <div className="relative flex items-center justify-between gap-2">
+                  <span
+                    className="inline-flex w-fit items-center gap-1.5 rounded-full border px-3.5 py-1 text-[11px] font-bold uppercase tracking-[0.12em]"
+                    style={
+                      pkg.featured
+                        ? {
+                            backgroundColor: "var(--accent-soft)",
+                            borderColor: "var(--accent)",
+                            color: "var(--accent-strong)",
+                          }
+                        : {
+                            backgroundColor: "var(--surface-soft)",
+                            borderColor: "var(--line-strong)",
+                            color: "var(--muted)",
+                          }
+                    }
+                  >
+                    {pkg.featured && <Sparkles className="h-3 w-3" />}
+                    <span>
+                      {pkg.featured
+                        ? pickText(lang, "Popular choice", "అందరి ఎంపిక")
+                        : pickText(lang, "Studio package", "స్టూడియో ప్యాకేజీ")}
+                    </span>
+                  </span>
+                  <span
+                    className="tabular-nums text-[11px] font-bold uppercase tracking-wider"
+                    style={{ color: "var(--muted)" }}
+                  >
+                    0{idx + 1}
+                  </span>
+                </div>
+
+                <h2 className="font-display relative mt-5 text-3xl font-medium leading-tight">
                   {pickText(lang, pkg.nameEn, pkg.nameTe)}
                 </h2>
+
                 <div
-                  className="font-display tabular-nums my-5 text-4xl font-medium"
-                  style={{ color: "var(--accent-strong)" }}
+                  className="relative my-5 flex items-baseline gap-2 border-y py-4"
+                  style={{ borderColor: "var(--line)" }}
                 >
-                  {formatInr(pkg.priceInr)}
+                  <span className="text-[11px] font-semibold uppercase tracking-wider" style={{ color: "var(--muted)" }}>
+                    {pickText(lang, "From", "ప్రారంభ ధర")}
+                  </span>
+                  <strong
+                    className="font-display tabular-nums text-4xl font-medium sm:text-[2.75rem]"
+                    style={{ color: "var(--accent-strong)" }}
+                  >
+                    {formatInr(pkg.priceInr)}
+                  </strong>
                 </div>
-                <ul className="mb-7 flex-1 text-sm" style={{ color: "var(--muted)" }}>
+
+                <span
+                  className="mb-3 block text-[10px] font-bold uppercase tracking-[0.16em]"
+                  style={{ color: "var(--muted)" }}
+                >
+                  {pickText(lang, "What’s included", "ఈ ప్యాకేజీలో ఉన్నవి")}
+                </span>
+
+                <ul className="mb-8 flex-1 space-y-3 text-sm" style={{ color: "var(--muted)" }}>
                   {linesEn.map((line, i) => (
-                    <li
-                      key={i}
-                      className="flex items-start gap-2.5 border-b py-2.5"
-                      style={{ borderColor: "var(--line)" }}
-                    >
-                      <span style={{ color: "var(--accent-strong)" }}>✓</span>
-                      <span>{pickText(lang, line, linesTe[i] ?? line)}</span>
+                    <li key={i} className="flex items-start gap-2.5 leading-snug">
+                      <span
+                        className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full border"
+                        style={{
+                          backgroundColor: "var(--accent-soft)",
+                          borderColor: "color-mix(in srgb, var(--accent) 40%, transparent)",
+                          color: "var(--accent-strong)",
+                        }}
+                      >
+                        <Check className="h-3 w-3" strokeWidth={2.75} />
+                      </span>
+                      <span style={{ color: "var(--ink)" }}>{pickText(lang, line, linesTe[i] ?? line)}</span>
                     </li>
                   ))}
                 </ul>
-                <button
-                  type="button"
-                  onClick={() => handleSelectPackage(pkg)}
-                  className="group inline-flex min-h-[46px] items-center justify-center gap-2 rounded-full px-5 py-3 text-xs font-bold transition hover:-translate-y-0.5"
-                  style={{ backgroundColor: "var(--accent)", color: "var(--on-accent)" }}
-                >
-                  <span>{pickText(lang, "Select package", "ప్యాకేజీని ఎంచుకోండి")}</span>
-                  <ArrowUpRight className="h-4 w-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-                </button>
+
+                <div className="mt-auto flex items-center gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => handleSelectPackage(pkg)}
+                    className="group/btn inline-flex min-h-[46px] flex-1 items-center justify-center gap-2 rounded-full px-5 py-3 text-xs font-bold transition hover:-translate-y-0.5"
+                    style={{ backgroundColor: "var(--accent)", color: "var(--on-accent)" }}
+                  >
+                    <span>{pickText(lang, "Select package", "ప్యాకేజీని ఎంచుకోండి")}</span>
+                    <ArrowUpRight className="h-4 w-4 transition-transform group-hover/btn:-translate-y-0.5 group-hover/btn:translate-x-0.5" />
+                  </button>
+                  <a
+                    href={cardWaHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={pickText(lang, `Ask about ${pkg.nameEn} on WhatsApp`, `${pkg.nameTe} గురించి WhatsApp లో అడగండి`)}
+                    className="grid h-[46px] w-[46px] shrink-0 place-items-center rounded-full border border-[#25D366]/45 bg-[#25D366]/12 text-[#16a34a] transition hover:-translate-y-0.5 hover:border-[#25D366] hover:bg-[#25D366] hover:text-white"
+                  >
+                    <WhatsAppIcon className="h-5 w-5" />
+                  </a>
+                </div>
               </article>
             </Reveal>
           );
@@ -279,7 +347,7 @@ export function PackagesExplorer({
                   className="inline-flex min-h-[44px] items-center gap-2 rounded-full border px-4 py-2 text-xs font-bold transition hover:border-[var(--accent)]"
                   style={{ borderColor: "var(--line-strong)" }}
                 >
-                  <MessageCircle className="h-4 w-4" style={{ color: "var(--accent-strong)" }} />
+                  <WhatsAppIcon className="h-4 w-4 text-[#25D366]" />
                   <span>{pickText(lang, "Ask on WhatsApp", "WhatsApp లో అడగండి")}</span>
                 </a>
 

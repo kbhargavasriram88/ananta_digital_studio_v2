@@ -3,7 +3,6 @@ import {
   Award,
   Camera,
   Frame,
-  MessageCircle,
   Sparkles,
 } from "lucide-react";
 import Link from "next/link";
@@ -11,6 +10,7 @@ import { CtaBanner } from "@/components/public/CtaBanner";
 import { GalleryExplorer } from "@/components/public/GalleryExplorer";
 import { Reveal } from "@/components/public/Reveal";
 import { SafeImage } from "@/components/public/SafeImage";
+import { WhatsAppIcon } from "@/components/public/WhatsAppIcon";
 import {
   formatInr,
   pickText,
@@ -137,7 +137,7 @@ export default async function HomePage() {
                   rel="noopener noreferrer"
                   className="glass-pill inline-flex min-h-[48px] items-center gap-2 rounded-full border px-6 py-3 text-sm font-bold transition hover:border-[var(--accent)]"
                 >
-                  <MessageCircle className="h-4 w-4" style={{ color: "var(--accent-strong)" }} />
+                  <WhatsAppIcon className="h-4 w-4 text-[#25D366]" />
                   <span>{pickText(lang, "WhatsApp studio", "WhatsApp సంప్రదించండి")}</span>
                 </a>
               </div>
@@ -613,7 +613,7 @@ export default async function HomePage() {
                           rel="noopener noreferrer"
                           className="glass-pill inline-flex min-h-[38px] items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-bold transition hover:border-[var(--accent)]"
                         >
-                          <MessageCircle className="h-3.5 w-3.5" style={{ color: "var(--accent-strong)" }} />
+                          <WhatsAppIcon className="h-3.5 w-3.5 text-[#25D366]" />
                           <span>WhatsApp</span>
                         </a>
                       </div>

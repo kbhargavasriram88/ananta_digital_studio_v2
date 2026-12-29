@@ -1,4 +1,4 @@
-import { MessageCircle } from "lucide-react";
+import { WhatsAppIcon } from "@/components/public/WhatsAppIcon";
 
 export function FloatingWhatsApp({
   whatsappNumber,
@@ -18,9 +18,12 @@ export function FloatingWhatsApp({
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Chat on WhatsApp"
-      className="floating-wa fixed bottom-4 right-4 z-20 grid h-12 w-12 place-items-center rounded-full bg-[#246747] text-white shadow-lg transition hover:scale-105 hover:bg-[#19583b] sm:bottom-6 sm:right-6 sm:h-13 sm:w-13"
+      className="floating-wa fixed bottom-4 right-4 z-20 grid h-13 w-13 place-items-center rounded-full border border-white/30 bg-[#25D366] text-white transition hover:scale-105 hover:bg-[#1ebe5a] sm:bottom-6 sm:right-6 sm:h-14 sm:w-14"
+      style={{
+        boxShadow: "0 0 22px rgba(37, 211, 102, 0.48), 0 8px 24px rgba(0, 0, 0, 0.25)",
+      }}
     >
-      <MessageCircle className="h-6 w-6" />
+      <WhatsAppIcon className="h-7 w-7" />
     </a>
   );
 }

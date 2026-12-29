@@ -11,6 +11,7 @@ export const adminUsers = pgTable("admin_users", {
   id: serial("id").primaryKey(),
   email: text("email").notNull().unique(),
   name: text("name").notNull(),
+  avatarUrl: text("avatar_url").notNull().default(""),
   passwordHash: text("password_hash").notNull(),
   role: text("role").notNull().default("owner"),
   active: boolean("active").notNull().default(true),

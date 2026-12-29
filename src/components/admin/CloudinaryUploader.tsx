@@ -16,7 +16,8 @@ export function CloudinaryUploader({
     | "anantha-studio/gallery"
     | "anantha-studio/products"
     | "anantha-studio/services"
-    | "anantha-studio/upi-qr";
+    | "anantha-studio/upi-qr"
+    | "anantha-studio/avatars";
   lang: Lang;
   onUploaded: (url: string) => void;
 }) {

@@ -1,7 +1,8 @@
 "use client";
 
-import { Check, Copy, MessageCircle, QrCode } from "lucide-react";
+import { Check, Copy, QrCode } from "lucide-react";
 import { useState } from "react";
+import { WhatsAppIcon } from "@/components/public/WhatsAppIcon";
 import { SafeImage } from "@/components/public/SafeImage";
 import type { PublicSettingsDTO } from "@/lib/default-catalog";
 import { pickText, type Lang } from "@/lib/i18n";
@@ -102,7 +103,7 @@ export function UpiQrCard({
             className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full px-4 py-1.5 font-bold transition hover:-translate-y-0.5"
             style={{ backgroundColor: "var(--accent)", color: "var(--on-accent)" }}
           >
-            <MessageCircle className="h-3.5 w-3.5" />
+            <WhatsAppIcon className="h-3.5 w-3.5" />
             <span>{pickText(lang, "Share receipt on WhatsApp", "WhatsApp లో రసీదు పంపండి")}</span>
           </a>
         </div>

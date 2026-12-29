@@ -1,9 +1,10 @@
 "use client";
 
-import { CheckCircle2, MessageCircle, Send } from "lucide-react";
+import { CheckCircle2, Send } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import Script from "next/script";
 import { useEffect, useState } from "react";
+import { WhatsAppIcon } from "@/components/public/WhatsAppIcon";
 import { StudioDatePicker } from "@/components/ui/StudioDatePicker";
 import { StudioSelect } from "@/components/ui/StudioSelect";
 import type { PublicServiceDTO, PublicSettingsDTO } from "@/lib/default-catalog";
@@ -171,7 +172,7 @@ export function EnquiryForm({
             rel="noopener noreferrer"
             className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#246747] px-5 py-2.5 text-sm font-bold text-white transition hover:bg-[#19583b]"
           >
-            <MessageCircle className="h-4 w-4" />
+            <WhatsAppIcon className="h-4 w-4" />
             <span>{pickText(lang, "Follow up on WhatsApp", "WhatsApp లో షేర్ చేయండి")}</span>
           </a>
           <button
@@ -390,7 +391,7 @@ export function EnquiryForm({
           className="inline-flex min-h-[46px] items-center gap-2 rounded-full border px-5 py-3 text-sm font-bold transition hover:border-[var(--accent)]"
           style={{ borderColor: "var(--line-strong)" }}
         >
-          <MessageCircle className="h-4 w-4 text-[#246747]" />
+          <WhatsAppIcon className="h-4 w-4 text-[#25D366]" />
           <span>{pickText(lang, "WhatsApp directly", "నేరుగా WhatsApp")}</span>
         </a>
       </div>

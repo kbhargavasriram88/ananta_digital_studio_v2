@@ -3,6 +3,7 @@
 import {
   CalendarDays,
   Camera,
+  ChevronDown,
   ExternalLink,
   Image as ImageIcon,
   Inbox,
@@ -15,6 +16,7 @@ import {
   Settings,
   ShoppingBag,
   TicketCheck,
+  UserCog,
   X,
 } from "lucide-react";
 import { signOut } from "next-auth/react";
@@ -22,7 +24,9 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { PreferenceToggles } from "@/components/public/PreferenceToggles";
+import { SafeImage } from "@/components/public/SafeImage";
 import { pickText, type Lang, type Theme } from "@/lib/i18n";
+import { normalizeImageUrl } from "@/lib/media-security";
 
 const NAV_GROUPS = [
   {
@@ -58,6 +62,7 @@ const NAV_GROUPS = [
     te: "సెట్టింగ్స్",
     items: [
       { href: "/admin/settings", en: "Settings & UPI QR", te: "సెట్టింగ్స్ & UPI QR", icon: Settings },
+      { href: "/admin/profile", en: "Admin profile", te: "అడ్మిన్ ప్రొఫైల్", icon: UserCog },
     ],
   },
 ] as const;
@@ -66,21 +71,43 @@ export function AdminShell({
   lang,
   theme,
   actorEmail,
+  actorName,
+  actorAvatarUrl,
   pageTitle,
   children,
 }: {
   lang: Lang;
   theme: Theme;
   actorEmail: string;
+  actorName?: string;
+  actorAvatarUrl?: string;
   pageTitle: string;
   children: React.ReactNode;
 }) {
+  const displayName = actorName?.trim() || actorEmail.split("@")[0] || "Admin";
+  const avatarInitial = displayName.charAt(0).toUpperCase();
+  const safeAvatar = normalizeImageUrl(actorAvatarUrl);
   const pathname = usePathname();
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [openGroups, setOpenGroups] = useState<Record<string, boolean>>(() => {
+    const initial: Record<string, boolean> = {};
+    for (const group of NAV_GROUPS) {
+      initial[group.en] = true;
+    }
+    return initial;
+  });
 
   useEffect(() => {
     setDrawerOpen(false);
+    const activeGroup = NAV_GROUPS.find((g) => g.items.some((item) => item.href === pathname));
+    if (activeGroup) {
+      setOpenGroups((prev) => ({ ...prev, [activeGroup.en]: true }));
+    }
   }, [pathname]);
+
+  function toggleGroup(key: string) {
+    setOpenGroups((prev) => ({ ...prev, [key]: !prev[key] }));
+  }
 
   useEffect(() => {
     if (!drawerOpen) return;
@@ -122,50 +149,60 @@ export function AdminShell({
         </button>
       </div>
 
-      <nav className="flex-1 space-y-4 overflow-y-auto" aria-label="Admin navigation">
-        {NAV_GROUPS.map((group) => (
-          <div key={group.en}>
-            <div
-              className="mb-1.5 px-3 text-[10px] font-bold uppercase tracking-[0.14em]"
-              style={{ color: "var(--muted)" }}
-            >
-              {pickText(lang, group.en, group.te)}
+      <nav className="flex-1 space-y-2.5 overflow-y-auto" aria-label="Admin navigation">
+        {NAV_GROUPS.map((group) => {
+          const isOpen = openGroups[group.en] ?? true;
+          const hasActive = group.items.some((item) => pathname === item.href);
+          return (
+            <div key={group.en} className="rounded-xl">
+              <button
+                type="button"
+                onClick={() => toggleGroup(group.en)}
+                aria-expanded={isOpen}
+                className="flex min-h-[34px] w-full items-center justify-between gap-2 rounded-lg px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.14em] transition hover:bg-[var(--bg)]"
+                style={{
+                  color: hasActive ? "var(--accent-strong)" : "var(--muted)",
+                }}
+              >
+                <span className="truncate">{pickText(lang, group.en, group.te)}</span>
+                <ChevronDown
+                  className={`h-3.5 w-3.5 shrink-0 transition-transform duration-200 ${isOpen ? "rotate-0" : "-rotate-90"}`}
+                />
+              </button>
+              {isOpen && (
+                <div className="mt-1 grid gap-1 pl-0.5">
+                  {group.items.map((item) => {
+                    const Icon = item.icon;
+                    const active = pathname === item.href;
+                    return (
+                      <Link
+                        key={item.href}
+                        href={item.href}
+                        aria-current={active ? "page" : undefined}
+                        className="flex min-h-[42px] items-center gap-2.5 rounded-xl px-3 py-2 text-[13px] font-semibold transition hover:bg-[var(--bg)]"
+                        style={
+                          active
+                            ? {
+                                backgroundColor: "var(--accent-soft)",
+                                color: "var(--accent-strong)",
+                                boxShadow: "inset 3px 0 0 var(--accent)",
+                              }
+                            : { color: "var(--muted)" }
+                        }
+                      >
+                        <Icon className="h-4 w-4 shrink-0" />
+                        <span>{pickText(lang, item.en, item.te)}</span>
+                      </Link>
+                    );
+                  })}
+                </div>
+              )}
             </div>
-            <div className="grid gap-1">
-              {group.items.map((item) => {
-                const Icon = item.icon;
-                const active = pathname === item.href;
-                return (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    aria-current={active ? "page" : undefined}
-                    className="flex min-h-[42px] items-center gap-2.5 rounded-xl px-3 py-2 text-[13px] font-semibold transition hover:bg-[var(--bg)]"
-                    style={
-                      active
-                        ? {
-                            backgroundColor: "var(--accent-soft)",
-                            color: "var(--accent-strong)",
-                            boxShadow: "inset 3px 0 0 var(--accent)",
-                          }
-                        : { color: "var(--muted)" }
-                    }
-                  >
-                    <Icon className="h-4 w-4 shrink-0" />
-                    <span>{pickText(lang, item.en, item.te)}</span>
-                  </Link>
-                );
-              })}
-            </div>
-          </div>
-        ))}
+          );
+        })}
       </nav>
 
       <div className="mt-4 border-t pt-4 text-xs" style={{ borderColor: "var(--line)" }}>
-        <div className="mb-2 flex items-center gap-2 px-3" style={{ color: "var(--muted)" }}>
-          <span className="h-2 w-2 rounded-full" style={{ backgroundColor: "var(--green)" }} />
-          <span className="truncate">{actorEmail}</span>
-        </div>
         <Link
           href="/"
           target="_blank"
@@ -238,7 +275,44 @@ export function AdminShell({
             </div>
           </div>
 
-          <PreferenceToggles lang={lang} theme={theme} />
+          <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+            <PreferenceToggles lang={lang} theme={theme} />
+            <Link
+              href="/admin/profile"
+              className="glass-pill group flex items-center gap-2.5 rounded-full border py-1 pl-1.5 pr-1.5 transition hover:border-[var(--accent)] sm:pr-3.5"
+              title={actorEmail}
+            >
+              <span
+                className="font-display relative grid h-8 w-8 shrink-0 place-items-center overflow-hidden rounded-full border text-sm font-semibold"
+                style={{
+                  backgroundColor: "var(--accent-soft)",
+                  borderColor: "var(--accent)",
+                  color: "var(--accent-strong)",
+                }}
+              >
+                {safeAvatar ? (
+                  <SafeImage
+                    src={safeAvatar}
+                    samplePhoto="studio"
+                    alt={displayName}
+                    fill
+                    sizes="32px"
+                    className="object-cover"
+                  />
+                ) : (
+                  avatarInitial
+                )}
+              </span>
+              <span className="hidden min-w-0 text-left leading-tight sm:block">
+                <strong className="block max-w-[140px] truncate text-xs font-bold" style={{ color: "var(--ink)" }}>
+                  {displayName}
+                </strong>
+                <span className="block max-w-[160px] truncate text-[10px]" style={{ color: "var(--muted)" }}>
+                  {actorEmail}
+                </span>
+              </span>
+            </Link>
+          </div>
         </header>
 
         <main className="mx-auto max-w-[1440px] px-4 py-7 sm:px-8">{children}</main>

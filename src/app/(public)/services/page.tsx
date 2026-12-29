@@ -1,5 +1,6 @@
-import { ArrowUpRight, MessageCircle } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
+import { WhatsAppIcon } from "@/components/public/WhatsAppIcon";
 import { CtaBanner } from "@/components/public/CtaBanner";
 import { PageHero } from "@/components/public/PageHero";
 import { Reveal } from "@/components/public/Reveal";
@@ -72,7 +73,7 @@ export default async function ServicesPage() {
                           className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-bold transition hover:border-[var(--accent)]"
                           style={{ borderColor: "var(--line-strong)" }}
                         >
-                          <MessageCircle className="h-3.5 w-3.5" style={{ color: "var(--accent-strong)" }} />
+                          <WhatsAppIcon className="h-3.5 w-3.5 text-[#25D366]" />
                           <span>WhatsApp</span>
                         </a>
                       </div>
