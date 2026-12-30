@@ -1,6 +1,6 @@
 "use client";
 
-import { CheckCircle2, Send } from "lucide-react";
+import { Check, Copy, Send, Sparkles } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import Script from "next/script";
 import { useEffect, useState } from "react";
@@ -55,6 +55,7 @@ export function EnquiryForm({
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [referenceCode, setReferenceCode] = useState("");
+  const [copiedRef, setCopiedRef] = useState(false);
 
   const turnstileSiteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? "";
 
@@ -144,33 +145,130 @@ export function EnquiryForm({
   };
 
   if (referenceCode) {
+    const sparks = [
+      { tx: "-68px", ty: "-44px", rot: "-24deg", color: "#d4a857", size: "h-2.5 w-2.5", delay: "120ms" },
+      { tx: "66px", ty: "-48px", rot: "30deg", color: "#25D366", size: "h-2 w-2", delay: "160ms" },
+      { tx: "-86px", ty: "6px", rot: "18deg", color: "#b88a44", size: "h-2 w-4 rounded-sm", delay: "200ms" },
+      { tx: "84px", ty: "10px", rot: "-18deg", color: "#e2be79", size: "h-2 w-4 rounded-sm", delay: "140ms" },
+      { tx: "-44px", ty: "-68px", rot: "45deg", color: "#25D366", size: "h-2 w-2", delay: "240ms" },
+      { tx: "46px", ty: "-66px", rot: "-40deg", color: "#f6dc9c", size: "h-2.5 w-2.5", delay: "180ms" },
+      { tx: "-58px", ty: "46px", rot: "32deg", color: "#d4a857", size: "h-2 w-2", delay: "220ms" },
+      { tx: "58px", ty: "44px", rot: "-28deg", color: "#99633c", size: "h-2.5 w-2.5", delay: "260ms" },
+    ];
+
+    async function handleCopyRef() {
+      try {
+        await navigator.clipboard.writeText(referenceCode);
+        setCopiedRef(true);
+        window.setTimeout(() => setCopiedRef(false), 1800);
+      } catch {
+        setCopiedRef(false);
+      }
+    }
+
     return (
-      <div className="glass-surface rounded-2xl border p-6 sm:p-10">
-        <div className="flex items-center gap-3" style={{ color: "var(--green)" }}>
-          <CheckCircle2 className="h-6 w-6" />
-          <h3 className="font-display text-2xl font-medium">
-            {pickText(lang, "Enquiry received", "విచారణ అందింది")}
-          </h3>
+      <div className="thankyou-card glass-surface relative overflow-hidden rounded-3xl border p-8 text-center sm:p-12">
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-20 left-1/2 h-56 w-56 -translate-x-1/2 rounded-full opacity-25 blur-3xl"
+          style={{ background: "radial-gradient(circle, var(--accent-gold) 0%, transparent 70%)" }}
+        />
+
+        {/* Animated Checkmark + Rings + Spark Burst */}
+        <div className="relative mx-auto mb-6 flex h-24 w-24 items-center justify-center">
+          <span
+            aria-hidden="true"
+            className="thankyou-ring pointer-events-none absolute inset-0 rounded-full border-2"
+            style={{ borderColor: "var(--green)" }}
+          />
+          <span
+            aria-hidden="true"
+            className="thankyou-ring-delay pointer-events-none absolute inset-0 rounded-full border-2"
+            style={{ borderColor: "var(--accent-gold)" }}
+          />
+          {sparks.map((s, i) => (
+            <span
+              key={i}
+              aria-hidden="true"
+              className={`thankyou-spark pointer-events-none absolute left-1/2 top-1/2 rounded-full ${s.size}`}
+              style={
+                {
+                  backgroundColor: s.color,
+                  animationDelay: s.delay,
+                  "--tx": s.tx,
+                  "--ty": s.ty,
+                  "--rot": s.rot,
+                } as React.CSSProperties
+              }
+            />
+          ))}
+          <span
+            className="relative grid h-20 w-20 place-items-center rounded-full border-2"
+            style={{
+              backgroundColor: "color-mix(in srgb, var(--green) 16%, transparent)",
+              borderColor: "var(--green)",
+              boxShadow: "0 0 28px color-mix(in srgb, var(--green) 35%, transparent)",
+            }}
+          >
+            <svg viewBox="0 0 28 28" className="h-10 w-10" fill="none" aria-hidden="true">
+              <path
+                d="M6.5 14.5L11.5 19.5L21.5 9"
+                stroke="var(--green)"
+                strokeWidth="3"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="thankyou-check-path"
+              />
+            </svg>
+          </span>
         </div>
-        <p className="mt-3 text-sm" style={{ color: "var(--muted)" }}>
+
+        <span
+          className="glass-pill mx-auto mb-3 inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1 text-[11px] font-bold uppercase tracking-[0.14em]"
+          style={{ color: "var(--accent-strong)" }}
+        >
+          <Sparkles className="h-3.5 w-3.5" style={{ color: "var(--accent)" }} />
+          <span>{pickText(lang, "Enquiry received", "విచారణ అందింది")}</span>
+        </span>
+
+        <h3 className="font-display text-3xl font-medium sm:text-4xl">
+          {pickText(lang, "Thank you for reaching out!", "మమ్మల్ని సంప్రదించినందుకు ధన్యవాదాలు!")}
+        </h3>
+        <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed" style={{ color: "var(--muted)" }}>
           {pickText(
             lang,
-            "Thank you for contacting Anantha Digital Studio. Save your reference code and our team will reach out shortly.",
-            "అనంత డిజిటల్ స్టూడియోను సంప్రదించినందుకు ధన్యవాదాలు. మీ రిఫరెన్స్ కోడ్ భద్రపరుచుకోండి; మా బృందం త్వరలో మిమ్మల్ని సంప్రదిస్తుంది."
+            "Save your reference code below. Our team at Anantha Digital Studio will contact you shortly.",
+            "మీ రిఫరెన్స్ కోడ్‌ను భద్రపరుచుకోండి. అనంత డిజిటల్ స్టూడియో బృందం త్వరలో మిమ్మల్ని సంప్రదిస్తుంది."
           )}
         </p>
-        <div
-          className="mt-4 inline-block rounded-xl border px-4 py-2 font-mono text-sm font-bold"
-          style={{ backgroundColor: "var(--surface-soft)", borderColor: "var(--line)" }}
-        >
-          {referenceCode}
+
+        <div className="mt-6 flex flex-wrap items-center justify-center gap-2.5">
+          <div
+            className="inline-flex items-center gap-2 rounded-full border px-5 py-2.5 font-mono text-sm font-bold tracking-wider"
+            style={{
+              backgroundColor: "var(--surface-soft)",
+              borderColor: "var(--accent)",
+              color: "var(--accent-strong)",
+            }}
+          >
+            <span>{referenceCode}</span>
+          </div>
+          <button
+            type="button"
+            onClick={handleCopyRef}
+            className="glass-pill inline-flex min-h-[42px] items-center gap-1.5 rounded-full border px-4 py-2 text-xs font-bold transition hover:border-[var(--accent)]"
+          >
+            {copiedRef ? <Check className="h-3.5 w-3.5" style={{ color: "var(--green)" }} /> : <Copy className="h-3.5 w-3.5" />}
+            <span>{copiedRef ? pickText(lang, "Copied", "కాపీ అయింది") : pickText(lang, "Copy code", "కోడ్ కాపీ")}</span>
+          </button>
         </div>
-        <div className="mt-6 flex flex-wrap gap-3">
+
+        <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
           <a
             href={`https://wa.me/${waDigits}?text=${encodeURIComponent(`${waMessage}\nRef: ${referenceCode}`)}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#246747] px-5 py-2.5 text-sm font-bold text-white transition hover:bg-[#19583b]"
+            className="inline-flex min-h-[46px] items-center gap-2 rounded-full bg-[#25D366] px-6 py-2.5 text-sm font-bold text-white transition hover:-translate-y-0.5 hover:bg-[#1ebe5a]"
           >
             <WhatsAppIcon className="h-4 w-4" />
             <span>{pickText(lang, "Follow up on WhatsApp", "WhatsApp లో షేర్ చేయండి")}</span>
@@ -179,13 +277,16 @@ export function EnquiryForm({
             type="button"
             onClick={() => {
               setReferenceCode("");
+              setCopiedRef(false);
               setName("");
               setPhone("");
               setEmail("");
+              setEventDate("");
+              setLocation("");
+              setProductName("");
               setNotes("");
             }}
-            className="inline-flex min-h-[44px] items-center rounded-full border px-5 py-2.5 text-sm font-bold"
-            style={{ borderColor: "var(--line-strong)" }}
+            className="glass-pill inline-flex min-h-[46px] items-center rounded-full border px-5 py-2.5 text-sm font-bold transition hover:border-[var(--accent)]"
           >
             {pickText(lang, "Send another enquiry", "మరో విచారణ పంపండి")}
           </button>

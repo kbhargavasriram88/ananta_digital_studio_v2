@@ -329,6 +329,74 @@ html[data-theme="dark"] .studio-map-frame {
   animation: pin-glow-pulse 2.4s ease-out infinite;
 }
 
+/* Thank-you enquiry submission animations */
+@keyframes thankyou-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.94) translateY(12px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes thankyou-ring {
+  0% {
+    transform: scale(0.7);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(1.85);
+    opacity: 0;
+  }
+}
+
+@keyframes thankyou-check {
+  0% {
+    stroke-dashoffset: 36;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes thankyou-spark {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.4);
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--tx)), calc(-50% + var(--ty))) scale(1) rotate(var(--rot));
+  }
+}
+
+.thankyou-card {
+  animation: thankyou-pop 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.thankyou-ring {
+  animation: thankyou-ring 1.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.thankyou-ring-delay {
+  animation: thankyou-ring 1.3s cubic-bezier(0.22, 1, 0.36, 1) 220ms both;
+}
+
+.thankyou-check-path {
+  stroke-dasharray: 36;
+  stroke-dashoffset: 36;
+  animation: thankyou-check 580ms cubic-bezier(0.22, 1, 0.36, 1) 220ms forwards;
+}
+
+.thankyou-spark {
+  animation: thankyou-spark 1.1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
 /* Global button glows: subtle warm glow in light mode, stronger champagne-gold glow in dark mode */
 button[class*="rounded-"]:not(:disabled):not(.atelier-card),
 a[class*="rounded-full"]:not(nav a),
@@ -461,8 +529,16 @@ html[data-theme="dark"] .studio-dropdown {
     background-image: none !important;
   }
   .studio-loader-sheen,
-  .studio-pin-glow {
+  .studio-pin-glow,
+  .thankyou-card,
+  .thankyou-ring,
+  .thankyou-ring-delay,
+  .thankyou-check-path,
+  .thankyou-spark {
     animation: none !important;
+  }
+  .thankyou-check-path {
+    stroke-dashoffset: 0 !important;
   }
   *,
   *::before,
